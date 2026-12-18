@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es-419"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183d42"><meta name="description" content="Distrito GGL 3D: juego de estrategia inmobiliaria en español latino."><title>Distrito GGL · Ciudad Viva</title><link rel="stylesheet" href="style.css?v=3.4"><link rel="stylesheet" href="style3d.css?v=3.4"><link rel="stylesheet" href="cinema.css?v=3.4"><script defer src="engine.js?v=3.4"></script><script defer src="gesture.js?v=3.4"></script><script defer src="art.js?v=3.4"></script><script defer src="physics.js?v=3.4"></script><script defer src="narrator.js?v=3.4"></script><script defer src="scene.js?v=3.4"></script><script defer src="cinema.js?v=3.4"></script><script defer src="music.js?v=3.4"></script><script defer src="app.js?v=3.4"></script></head>
+<body>
+<header class="top"><a class="brand" href="./" aria-label="Distrito GGL inicio"><span class="brand-mark">▥</span><span>DISTRITO <b>GGL</b><small>EDICIÓN CIUDAD VIVA</small></span></a><div class="top-actions"><span id="networkStatus" class="status">● Modo local</span><button class="icon-button" id="fullBtn" aria-label="Pantalla completa" title="Pantalla completa">⛶</button><button class="icon-button" id="soundBtn" aria-label="Activar o desactivar sonido" title="Sonido">Sonido</button><button class="icon-button" id="musicBtn" aria-label="Ajustes de música" title="Música">Música</button><button class="icon-button" id="voiceBtn" title="Narrador en español" aria-label="Narrador en español">Voz</button><button class="icon-button" id="helpBtn" aria-label="Cómo jugar" title="Cómo jugar">?</button><button class="small-btn hidden" id="exitBtn">Salir</button></div></header>
+<main>
+<section id="lobby" class="lobby">
+<div class="hero"><div class="hero-city-preview"><canvas id="lobbyScene" aria-hidden="true"></canvas><div class="hero-copy"><h1>DISTRITO<br><em>GGL</em></h1><p>Construye tu ciudad.</p></div><div class="hero-footer">2–4 jugadores <span>•</span> Partidas locales y en línea</div></div></div>
+<div class="setup panel"><h2>Nueva partida</h2><p class="muted">Elige cómo quieres jugar.</p><div class="mode-tabs" role="tablist"><button data-mode="local" class="active">En casa</button><button data-mode="host">Crear sala</button><button data-mode="join">Unirse</button></div>
+<div id="localForm"><label>Jugadores humanos</label><select id="humanCount"><option value="2">2 jugadores</option><option value="3">3 jugadores</option><option value="4">4 jugadores</option><option value="1">1 jugador</option></select><div id="nameFields"></div><label>Rivales automáticos</label><select id="botCount"></select></div>
+<div id="onlineForm" class="hidden"><label>Tu nombre</label><input id="onlineName" maxlength="22" placeholder="Escribe tu nombre"><div id="joinCodeField" class="hidden"><label>Código de sala</label><input id="joinCode" maxlength="12" autocomplete="off" placeholder="Ej. 7K9M2X"></div><div id="hostBotField"><label>Rivales automáticos al iniciar</label><select id="onlineBots"><option value="0">Sin rivales</option><option value="1">1 rival</option><option value="2">2 rivales</option></select></div></div>
+<div id="roundField"><label>Duración</label><select id="roundLimit"><option value="0">Clásica · hasta la quiebra</option><option value="12">Rápida · 12 rondas</option><option value="25">Extendida · 25 rondas</option></select></div>
+<button class="primary wide" id="startBtn">Comenzar partida <span>→</span></button><button class="secondary wide hidden" id="resumeBtn">Continuar partida guardada</button><p class="notice" id="lobbyMsg" role="status"></p><div id="roomPanel" class="room hidden"></div></div>
+</section>
+<section id="game" class="game hidden">
+<div id="board" class="scene-window">
+ <canvas id="cityScene" tabindex="0" aria-label="Ciudad tridimensional; arrastra para girar la cámara y toca propiedades"></canvas>
+</div>
+<div class="hud-top">
+ <div class="turn-badge"><span id="turnLabel">Turno de César</span><span id="roundBadge">Ronda 1</span><span id="sceneDice">Dados: —</span></div>
+ <div class="scene-controls"><button id="panoramaBtn" title="Ver todo el tablero">Vista general</button><button id="followBtn" class="active" title="Seguir el turno">Seguir ficha</button><button id="orbitLeft" aria-label="Girar a la izquierda">↶</button><button id="orbitRight" aria-label="Girar a la derecha">↷</button><button id="zoomIn" aria-label="Acercar">+</button><button id="zoomOut" aria-label="Alejar">−</button></div>
+ <button id="roomCopy" class="small-btn hidden"></button>
+</div>
+<div class="focus-banner hidden" id="cardFlash"></div>
+<div class="cinema-overlay hidden" id="rollStage" aria-live="polite">
+ <div class="roll-backdrop"></div>
+ <div class="roll-heading"><span id="rollPlayer"></span><h2 id="rollHeadline">Lanzando los dados</h2></div>
+ <div class="dice-platform"><div class="dice-shadow shadow-one"></div><div class="dice-shadow shadow-two"></div><div class="cube-wrap cube-one"><div class="die-cube" id="diceA"></div></div><div class="cube-wrap cube-two"><div class="die-cube" id="diceB"></div></div></div>
+ <div class="roll-result"><span id="diceEquation">• • •</span><p id="diceExplanation">Los dados están en movimiento.</p></div>
+</div>
+<div class="physical-roll hidden" id="physicalRollHUD" aria-live="polite"><strong id="physHeading"></strong><b id="physResult"></b><span id="physDetails"></span></div>
+<div class="travel-banner hidden" id="travelStage" aria-live="polite"><strong id="travelTitle"></strong><span id="travelText"></span><div class="travel-track"><i id="travelProgress"></i></div></div>
+<section class="action-panel cinematic-action" id="decisionPanel" aria-live="polite"><span id="phaseTag" class="phase-caption"></span><div id="actions"></div></section>
+<div class="player-dock"><span id="roundText" class="hidden"></span><div id="players"></div><div class="dock-actions"><button id="detailsBtn">Propiedades</button><button id="activityBtn">Historial y chat</button></div></div>
+<section class="drawer hidden" id="drawer" aria-label="Detalles de la partida">
+ <button id="closeDrawer" class="drawer-close" aria-label="Cerrar panel">×</button>
+ <div id="propertyDrawer"><h2>Propiedades</h2><select id="tilePicker" aria-label="Elegir una casilla"></select><div id="tileDetail"></div><button class="text-btn" id="focusTileBtn">Ver en la ciudad ↗</button><div class="section-head"><h2>Cartera</h2><button id="portfolioBtn" class="text-btn">Ver patrimonio</button></div><div id="assets"></div></div>
+ <div id="historyDrawer" class="hidden"><h2>Historial de la partida</h2><div id="log" aria-live="polite"></div><div class="leftside"></div></div>
+</section>
+</section></main>
+<dialog id="modal"><div class="modal-inner"><button class="close" id="closeModal" aria-label="Cerrar">×</button><div id="modalContent"></div></div></dialog>
+
+</body></html>

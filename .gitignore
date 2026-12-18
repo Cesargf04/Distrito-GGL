@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+*.log
+.vscode/
+
+# Archivos de musica privados (no publicar soundtracks sin autorizacion).
+/assets/music/*
+!/assets/music/LEEME.md
+
+*.rar
+*.mp3
+*.zip

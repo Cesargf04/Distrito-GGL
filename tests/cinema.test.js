@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),G=require('../engine'),C=require('../cinema');
+let n=0;function test(label,f){f();n++;console.log('✓ '+label);}
+const a={start:1000,roll:true,rollMs:3300,duration:5500,steps:[0,1,2,3,4,5],from:0,to:5,player:0};
+test('Los dados giran antes de mostrar el resultado',()=>{assert.equal(C.stage(a,1000).type,'rolling');assert.equal(C.stage(a,2900).type,'rolling');assert.equal(C.stage(a,3000).type,'result');});
+test('Resultado visible antes de mover la ficha',()=>{assert.equal(C.stage(a,4250).type,'result');assert.equal(C.stage(a,4300).type,'travel');assert.equal(C.stage(a,6500).type,'idle');});
+test('Todas las seis caras tienen orientación y puntos correctos',()=>{for(let i=1;i<=6;i++){assert.equal(C.PIPS[i].length,i);let t=C.diceTransform(i,1,0);assert(t.cube.includes('rotateX('+C.ORIENT[i][0]+'deg) rotateY('+C.ORIENT[i][1]+'deg)'));assert(!t.cube.includes('NaN'));}});
+test('El modo reducido conserva resultado visible',()=>{assert.equal(C.stage({...a,rollMs:2200},1100,true).type,'result');});
+test('El director muestra la ecuación exacta y cambia al recorrido',()=>{let ids={};const getElementById=id=>ids[id]??=( {style:{},parentElement:{style:{}},classList:{toggle:(name,hidden)=>ids[id].hidden=hidden}} );const doc={getElementById};let d=new C.Director(doc);let s=G.create(['César','Ericka']);s.dice=[5,5];s.lastRoll={id:0,dice:[5,5]};s.extra=true;d.render(a,1000,s,G.tiles);assert(!ids.rollStage.hidden);assert(ids.decisionPanel.hidden);d.render(a,3000,s,G.tiles);assert.equal(ids.diceEquation.textContent,'5 + 5 = 10');assert(ids.diceExplanation.textContent.includes('Dobles'));d.render(a,4400,s,G.tiles);assert(ids.rollStage.hidden);assert(!ids.travelStage.hidden);d.render(a,6500,s,G.tiles);assert(!ids.decisionPanel.hidden);});
+test('El motor conserva saldo y resumen del evento',()=>{let s=G.create(['César','Ericka'],{},()=>.4);let r=G.reduce(s,{type:'roll'},0,()=>.32);assert.equal(r.lastOutcome.to,4);assert.equal(r.lastOutcome.delta,-100);assert(r.lastOutcome.messages.some(x=>x.includes('paga $100')));});
+test('Otro lanzamiento por dobles se procesa con una sola acción',()=>{let s=G.create(['César','Ericka']);s=G.reduce(s,{type:'roll'},0,()=>.32);assert(s.extra&&s.phase==='manage');let r=G.reduce(s,{type:'reroll'},0,()=>.01);assert.equal(r.lastRoll.seq,r.seq);assert.equal(r.seq,s.seq+2);assert.deepEqual(r.dice,[1,1]);});
+console.log(n+' pruebas de secuencia cinematográfica correctas.');

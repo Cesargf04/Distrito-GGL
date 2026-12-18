@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),P=require('../physics'),G=require('../engine'),C=require('../cinema'),N=require('../narrator'),{Scene}=require('../scene');
+const colliders=[{min:[3,0,3],max:[5,2,5]},{min:[1,0,1],max:[3,2,3]}];
+let n=0;function test(name,f){f();console.log('✓ '+name);n++;}
+test('La misma semilla, fuerza y dirección reproducen los mismos dados',()=>{let o={seed:42,tile:0,colliders};assert.deepEqual(P.simulate(o),P.simulate(o));});
+test('Los edificios modifican realmente el resultado, no solo el dibujo',()=>{let changed=0,hits=0;for(let seed=1;seed<=15;seed++){let a=P.simulate({seed,tile:0,colliders}),b=P.simulate({seed,tile:0});if(a.values.join()!==b.values.join())changed++;hits+=a.hits.building;}assert(hits>0);assert(changed>=4);console.log('  Cambios de resultado: '+changed+' de 15 lanzamientos de prueba');});
+test('Los puntos corresponden a las caras superiores finales',()=>{let found=new Set;for(let seed=1;seed<=28;seed++){let a=P.simulate({seed,tile:seed%32,colliders,power:.9});for(let i=0;i<2;i++){assert.equal(P.top(a.frames.at(-1)[i].slice(3)).value,a.values[i]);found.add(a.values[i]);}for(let f of a.frames)for(let p of f){assert(p.every(Number.isFinite));assert(Math.abs(p[0])<10&&Math.abs(p[2])<10);}}assert.equal(found.size,6);});
+test('La fuerza y dirección modifican la trayectoria',()=>{let a=P.simulate({seed:7,power:.3,angle:-30}),b=P.simulate({seed:7,power:1,angle:30});assert.notDeepEqual(a.frames,b.frames);});
+test('El motor mueve la ficha según el resultado físico',()=>{let s=G.create(['César','Ericka']),a=P.simulate({seed:11,tile:0,colliders});let i=0,r=G.reduce(s,{type:'roll'},0,()=>(a.values[i++]-.5)/6);assert.deepEqual(r.dice,a.values);assert.deepEqual(r.lastRoll.dice,a.values);});
+test('No se revela la suma antes de que acabe la trayectoria',()=>{let a=P.simulate({seed:12});let anim={start:1000,physics:a,roll:true,rollMs:a.duration+1400,duration:a.duration+2300};assert.equal(C.stage(anim,1000+a.duration-10).type,'rolling');assert.equal(C.stage(anim,1000+a.duration+5).type,'result');});
+test('Narrador prefiere voz latinoamericana y reconoce la cárcel',()=>{assert.equal(N.selectVoice([{lang:'es-ES'},{lang:'es-MX'}]).lang,'es-MX');let a=G.create(['César','Ericka']),b=structuredClone(a);b.players[0].detained=true;b.seq++;assert(N.phrases(b,a,G.tiles).includes('cárcel'));});
+console.log(n+' pruebas de física y narración correctas.');
