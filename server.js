@@ -1,7 +1,7 @@
 'use strict';
 // Servidor local opcional, sin dependencias. GitHub Pages usa archivos estáticos.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const files={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/engine.js':'engine.js','/style.css':'style.css','/scene.js':'scene.js','/physics.js':'physics.js','/gesture.js':'gesture.js','/art.js':'art.js','/narrator.js':'narrator.js','/music.js':'music.js','/style3d.css':'style3d.css','/cinema.css':'cinema.css','/cinema.js':'cinema.js'};
+const files={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/engine.js':'engine.js','/style.css':'style.css','/scene.js':'scene.js','/physics.js':'physics.js','/gesture.js':'gesture.js','/art.js':'art.js','/narrator.js':'narrator.js','/music.js':'music.js','/online.js':'online.js','/style3d.css':'style3d.css','/cinema.css':'cinema.css','/cinema.js':'cinema.js'};
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.mp3':'audio/mpeg'};
 const port=Number(process.env.PORT)||3000;
 function musicFile(req,res,file){
@@ -33,4 +33,4 @@ const server=http.createServer((req,res)=>{
  if(isMusic){musicFile(req,res,absolute);return;}
  fs.readFile(absolute,(err,data)=>{if(err){res.writeHead(err.code==='ENOENT'?404:500);res.end('No encontrado');return;}res.setHeader('Content-Length',data.length);res.end(req.method==='HEAD'?undefined:data);});
 });
-server.listen(port,'127.0.0.1',()=>console.log('Distrito GGL 3.4 disponible en http://127.0.0.1:'+port));
+server.listen(port,'127.0.0.1',()=>console.log('Distrito GGL 3.5 disponible en http://127.0.0.1:'+port));

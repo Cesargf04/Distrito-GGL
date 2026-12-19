@@ -53,7 +53,7 @@ document.addEventListener('keydown',()=>{if(!music.unlocked||music.status==='blo
 updateMusicUI(music.snapshot());music.setTrack('menu');
 function modal(html,kind=''){$('modalContent').onchange=null;$('modal').classList.toggle('trade-dialog',kind==='trade');$('modalContent').innerHTML=html;if(!$('modal').open)$('modal').showModal();}
 $('closeModal').onclick=()=>$('modal').close();
-$('helpBtn').onclick=()=>modal('<h2>Cómo jugar</h2><p>Distrito GGL es un juego original de compraventa y estrategia. El objetivo es ser el último jugador solvente o tener el mayor patrimonio al acabar las rondas.</p><ol><li>Todos comienzan con $1,500. Lanza dos dados; completar una vuelta otorga $200.</li><li>Compra casillas libres o envíalas a subasta. Las propiedades ajenas generan alquiler. Si tienes un distrito completo sin hipotecar, duplica el alquiler base.</li><li>Al terminar el turno, administra tus propiedades. Mejora uniformemente las de un distrito completo: 4 edificios y una torre final. Puedes hipotecar sin mejoras y rescatar pagando el 110% del préstamo.</li><li>Los ferrocarriles cobran $25, $50, $100 o $200 según las que poseas sin hipoteca. Los servicios cobran 4× o 10× la suma de los dados.</li><li>Los dobles dan otro lanzamiento; tres seguidos llevan a la cárcel. Sal con un pase, pagando $50 o sacando dobles. Al tercer intento fallido se cobran $50 y avanzas.</li><li>Los eventos pueden darte dinero, cobrarte, cambiar tu recorrido o darte un pase. Si no puedes pagar, vende mejoras o hipoteca; declara quiebra solo si no deseas o no puedes cubrir la deuda.</li><li>Negocia dinero y propiedades sin hipoteca ni mejoras entre jugadores. En partidas rápidas, gana el mayor patrimonio al llegar al límite de rondas.</li></ol><h3>Controles de cámara</h3><p>Arrastra la ciudad para girarla, usa la rueda o los botones + y − para acercarte, y elige Panorama para ver todo el tablero. Activa Seguir turno para dejar que la cámara acompañe tu ficha.</p><h3>En línea</h3><p>El anfitrión crea una sala y comparte el enlace o código. Mantiene su pestaña abierta durante la partida. Las conexiones dependen de Internet y WebRTC. Las partidas locales se guardan automáticamente en este navegador.</p>');
+$('helpBtn').onclick=()=>modal('<h2>Cómo jugar</h2><p>Distrito GGL es un juego original de compraventa y estrategia. El objetivo es ser el último jugador solvente o tener el mayor patrimonio al acabar las rondas.</p><ol><li>Todos comienzan con $1,500. Lanza dos dados; completar una vuelta otorga $200.</li><li>Compra casillas libres o envíalas a subasta. Las propiedades ajenas generan alquiler. Si tienes un distrito completo sin hipotecar, duplica el alquiler base.</li><li>Al terminar el turno, administra tus propiedades. Mejora uniformemente las de un distrito completo: 4 edificios y una torre final. Puedes hipotecar sin mejoras y rescatar pagando el 110% del préstamo.</li><li>Los ferrocarriles cobran $25, $50, $100 o $200 según las que poseas sin hipoteca. Los servicios cobran 4× o 10× la suma de los dados.</li><li>Los dobles dan otro lanzamiento; tres seguidos llevan a la cárcel. Sal con un pase, pagando $50 o sacando dobles. Al tercer intento fallido se cobran $50 y avanzas.</li><li>Los eventos pueden darte dinero, cobrarte, cambiar tu recorrido o darte un pase. Si no puedes pagar, vende mejoras o hipoteca; declara quiebra solo si no deseas o no puedes cubrir la deuda.</li><li>Negocia dinero y propiedades sin hipoteca ni mejoras entre jugadores. En partidas rápidas, gana el mayor patrimonio al llegar al límite de rondas.</li></ol><h3>Controles de cámara</h3><p>Arrastra la ciudad para girarla, usa la rueda o los botones + y − para acercarte, y elige Panorama para ver todo el tablero. Activa Seguir turno para dejar que la cámara acompañe tu ficha.</p><h3>En línea</h3><p>El anfitrión crea una sala y comparte el enlace o código. Mantiene su pestaña abierta durante la partida. Las conexiones dependen de Internet y WebRTC. Si se pierde una actualización, usa el botón Sincronizar. Si un invitado pierde conexión, puede volver a entrar con el mismo navegador y código. Las partidas locales se guardan automáticamente en este navegador.</p>');
 function namesFields(){let count=+$('humanCount').value,prev=[...document.querySelectorAll('#nameFields input')].map(x=>x.value);$('nameFields').innerHTML='<label>Nombres</label>'+Array.from({length:count},(_,i)=>'<div class="name-row"><i style="background:'+['#f8b84b','#6ee7df','#ff829a','#a99dff'][i]+'"></i><input maxlength="22" aria-label="Nombre del jugador '+(i+1)+'" value="'+esc(prev[i]??['César','Ericka','Jugador 3','Jugador 4'][i])+'"></div>').join('');let old=+$('botCount').value,min=count===1?1:0;$('botCount').innerHTML=Array.from({length:5-count-min},(_,i)=>'<option value="'+(i+min)+'">'+(i+min===0?'Sin rivales':(i+min)+' rival'+(i+min===1?'':'es'))+'</option>').join('');$('botCount').value=String(Math.min(4-count,Math.max(min,old||0)));}
 $('humanCount').onchange=namesFields;namesFields();
 function setMode(m){if(peer||onlineRole)return;mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));show('localForm',m==='local');show('onlineForm',m!=='local');show('joinCodeField',m==='join');show('hostBotField',m==='host');show('roundField',m!=='join');$('startBtn').innerHTML=(m==='local'?'Comenzar partida':m==='host'?'Crear sala privada':'Conectar a sala')+' <span>→</span>';message('');checkSave();}
@@ -65,37 +65,155 @@ $('resumeBtn').onclick=()=>{let s=saved();if(s){onlineRole=null;startGame(s);}};
 $('startBtn').onclick=async()=>{if(mode==='local'){const n=[...document.querySelectorAll('#nameFields input')].map(x=>({name:safeName(x.value)}));for(let i=0;i<+$('botCount').value;i++)n.push({name:'Rival '+(i+1),bot:true});try{startGame(G.create(n,{limit:+$('roundLimit').value}));}catch(e){message(e.message,true);}}else if(mode==='host')await hostRoom();else await joinRoom();};
 function loadPeer(){if(window.Peer)return Promise.resolve(window.Peer);if(loadingPeer)return loadingPeer;loadingPeer=new Promise((resolve,reject)=>{const urls=['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];let i=0;function attempt(){if(i===urls.length){loadingPeer=null;reject(Error('No se pudo cargar el servicio de salas. Revisa tu conexión a Internet.'));return;}let script=document.createElement('script');let timer=setTimeout(()=>{script.remove();attempt()},9000);script.src=urls[i++];script.async=true;script.onload=()=>{clearTimeout(timer);window.Peer?resolve(window.Peer):attempt()};script.onerror=()=>{clearTimeout(timer);script.remove();attempt()};document.head.appendChild(script);}attempt();});return loadingPeer;}
 function makeCode(){const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint8Array(7);crypto.getRandomValues(r);return [...r].map(x=>abc[x%abc.length]).join('');}
-const peerId=code=>'distrito-ggl-cinema-v3-'+code;
+const O=DistritoOnline, authority=new O.Authority(),receivers=new WeakMap();
+let guestKey='',pending=null,guestReady=false,guestPulseTimer=0,reconnectTimer=0,connectTimer=0,guestConnecting=false,lastHeard=0,animationTimer=0,offlinePlayers=new Set();
+const peerId=code=>'distrito-ggl-v35-'+code;
 function busy(yes){$('startBtn').disabled=yes;document.querySelectorAll('[data-mode]').forEach(b=>b.disabled=yes);}
 function makeRoomMessage(){let list=members.map((m,i)=>'<p>'+esc(m.name)+(i===0?' · anfitrión':'')+'</p>').join('');$('roomPanel').innerHTML='<h3>Sala privada</h3><div class="room-code">'+esc(roomCode)+'</div><button class="secondary" id="copyRoomLink">Copiar enlace</button><button class="secondary" id="copyRoomCode">Copiar código</button><p><b>'+members.length+'/4 conectados</b></p>'+list+(onlineRole==='host'?'<p class="empty">Cuando todos estén listos, inicia la partida.</p><button class="primary wide" id="launchGame" '+(members.length+Math.min(+$('onlineBots').value,4-members.length)<2?'disabled':'')+'>Iniciar partida →</button>':'<p class="empty">Esperando al anfitrión…</p>')+'<button class="danger wide" id="cancelRoom">Salir de la sala</button>';show('roomPanel');$('copyRoomLink').onclick=()=>copy(roomURL());$('copyRoomCode').onclick=()=>copy(roomCode);$('cancelRoom').onclick=()=>resetRoom();if($('launchGame'))$('launchGame').onclick=launchHost;}
 $('onlineBots').onchange=()=>{if(onlineRole==='host'&&!started&&roomCode)makeRoomMessage();};
 function roomURL(){let u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('sala',roomCode);return u.href;}
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copiado.');}catch{prompt('Copia este valor:',text);}}
-function send(c,d){try{if(c?.open)c.send(JSON.stringify(d));}catch{}}function broadcast(d){connections.forEach(c=>send(c,d));}
-function parse(d){try{let t=typeof d==='string'?JSON.parse(d):d;return t&&typeof t==='object'?t:null;}catch{return null;}}
+function send(c,d){if(!c?.open)return false;try{for(let frame of O.pack(d))c.send(frame);return true;}catch(e){console.warn('No se pudo enviar un mensaje de sala',e);return false;}}
+function readPacket(c,raw){let r=receivers.get(c);if(!r){r=new O.Receiver();receivers.set(c,r);}return r.push(raw);}
+function broadcast(d){for(let c of connections)send(c,d);}
+function sendSnapshot(c,recover=false){return !!state&&send(c,{type:'state',state:O.snapshot(state,recover),recover});}
 function lobbySync(){broadcast({type:'lobby',members:members.map(m=>({name:m.name}))});makeRoomMessage();}
-async function hostRoom(){if(location.protocol==='file:'){message('Para salas en línea, abre el juego desde GitHub Pages o localhost.',true);return;}busy(true);message('Conectando con el servicio de salas…');try{const P=await loadPeer();hostName=safeName($('onlineName').value||'César');roomCode=makeCode();onlineRole='host';peer=new P(peerId(roomCode),{debug:0});let currentPeer=peer;const timer=setTimeout(()=>{if(peer===currentPeer&&!peer.open){resetRoom();message('No se pudo conectar. Intenta de nuevo o juega local.',true);}},16000);
- peer.on('open',()=>{clearTimeout(timer);members=[{name:hostName,peer:'host'}];network('Sala '+roomCode);message('Sala abierta. Comparte el código con tu pareja.');makeRoomMessage();});
- peer.on('connection',c=>{c.on('open',()=>{if(started||members.length>=4){send(c,{type:'error',message:started?'La partida ya comenzó.':'La sala está llena.'});setTimeout(()=>c.close(),400);}else{connections.push(c);setTimeout(()=>{if(!members.some(m=>m.peer===c.peer))c.close();},10000);}});
- c.on('data',raw=>{let d=parse(raw);if(!d)return;let m=members.find(x=>x.peer===c.peer);
- if(d.type==='hello'&&!m&&!started&&members.length<4){members.push({name:safeName(d.name),peer:c.peer});lobbySync();return;}
- if(!m||!started)return;if(d.type==='action'){try{apply(d.action,m.id);}catch(e){send(c,{type:'error',message:e.message});}}
- if(d.type==='chat')hostChat(m.id,d.text);
+function syncPresence(){offlinePlayers=new Set(members.filter(m=>m.id!==0&&!m.online).map(m=>m.id));broadcast({type:'presence',offline:[...offlinePlayers]});if(state)renderActions();}
+function rejectConnection(c,msg){send(c,{type:'error',message:msg});setTimeout(()=>{try{c.close();}catch{}},500);}
+function bindHostConnection(c,currentPeer){
+ let helloTimer=setTimeout(()=>{if(!members.some(m=>m.conn===c))try{c.close();}catch{}},20000);
+ c.on('data',raw=>{
+  if(peer!==currentPeer||onlineRole!=='host')return;let d=readPacket(c,raw);if(!d)return;
+  let m=members.find(x=>x.conn===c);
+  if(d.type==='hello'){
+   if(d.version!==O.VERSION||!O.validToken(d.token)){rejectConnection(c,'Actualiza Distrito GGL a la versión 3.5 en ambos dispositivos.');return;}
+   if(m){if(started)send(c,{type:'start',id:m.id,state:O.snapshot(state,true),recover:true});else lobbySync();return;}
+   m=members.find(x=>x.token===d.token);
+   if(!m&&started){rejectConnection(c,'Esta sala ya comenzó. Vuelve a entrar desde el mismo navegador.');return;}
+   if(!m&&members.length>=4){rejectConnection(c,'La sala está llena.');return;}
+   if(!m){m={name:safeName(d.name),token:d.token};members.push(m);}
+   clearTimeout(helloTimer);const previous=m.conn;m.peer=c.peer;m.conn=c;m.online=true;connections=connections.filter(x=>x!==previous&&x!==c);connections.push(c);
+   if(previous&&previous!==c)try{previous.close();}catch{}
+   if(started){send(c,{type:'start',id:m.id,state:O.snapshot(state,true),recover:true});syncPresence();}else lobbySync();
+   return;
+  }
+  if(!m||!started||!state)return;
+  if(d.type==='sync'){
+   if(d.force||d.gameId!==state.id||d.seq!==state.seq)sendSnapshot(c,true);
+   else send(c,{type:'pong',gameId:state.id,seq:state.seq});
+  }else if(d.type==='action'){
+   const reply=authority.execute(m,d,()=>state,apply);send(c,reply);
+   if(!reply.ok)sendSnapshot(c,true);
+  }else if(d.type==='chat')hostChat(m.id,d.text);
  });
- c.on('close',()=>{connections=connections.filter(x=>x!==c);if(!started){members=members.filter(x=>x.peer!==c.peer);if(onlineRole==='host'&&roomCode)lobbySync();}else{toast('Un jugador se desconectó; será reemplazado por un rival automático.');let m=members.find(x=>x.peer===c.peer);if(m&&state&&!state.players[m.id].out){state.players[m.id].bot=true;state.log.unshift(state.players[m.id].name+' se desconectó y ahora juega automáticamente.');state.seq++;sync();}}});
+ c.on('close',()=>{
+  clearTimeout(helloTimer);if(peer!==currentPeer||onlineRole!=='host')return;
+  connections=connections.filter(x=>x!==c);let m=members.find(x=>x.conn===c);if(!m)return;
+  m.conn=null;m.online=false;
+  if(!started){members=members.filter(x=>x!==m);lobbySync();}
+  else{toast(m.name+' perdió conexión. Conservamos su turno para que pueda volver.');syncPresence();}
  });
- peer.on('error',e=>{clearTimeout(timer);if(!started){resetRoom();message('No se pudo crear la sala: '+(e.type||'conexión no disponible')+'.',true);}else toast('Error de conexión con la sala.');});
- }catch(e){resetRoom();message(e.message,true);}}
-async function joinRoom(){if(location.protocol==='file:'){message('Para salas en línea, abre el enlace de GitHub Pages.',true);return;}let code=$('joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==7){message('Escribe el código de siete caracteres.',true);return;}busy(true);message('Buscando sala…');try{const P=await loadPeer();roomCode=code;guestName=safeName($('onlineName').value||'Ericka');onlineRole='guest';peer=new P({debug:0});let currentPeer=peer,timer=setTimeout(()=>{if(peer===currentPeer&&!started&&!link?.open){resetRoom();message('No se pudo entrar. Verifica que el anfitrión siga conectado.',true);}},18000);
- peer.on('open',()=>{link=peer.connect(peerId(code),{reliable:true,serialization:'json'});link.on('open',()=>{clearTimeout(timer);network('Sala '+code);send(link,{type:'hello',name:guestName});message('Conectado. Esperando al anfitrión.');});
- link.on('data',raw=>{let d=parse(raw);if(!d)return;if(d.type==='lobby'){members=d.members||[];makeRoomMessage();}if(d.type==='start'){myId=d.id;started=true;startGame(d.state);}if(d.type==='state'&&started&&d.state){state=d.state;if(state.lastRoll?.seq===state.seq){if(state.lastRoll.physics)impactSound(state.lastRoll.physics);else sound('roll');}else if(state.lastOutcome?.seq===state.seq&&state.lastOutcome.type==='buy')sound('buy');render();}if(d.type==='chat'&&started){chatEntries.unshift({name:d.name,text:d.text});chatEntries=chatEntries.slice(0,35);updateChat();}if(d.type==='error'){toast(d.message);if(!started){resetRoom();message(d.message,true);}}});
- link.on('close',()=>{if(onlineRole==='guest'){if(started){network('Desconectado');toast('El anfitrión cerró la sala. La partida en línea no puede continuar.');render();}else{resetRoom();message('La sala se cerró.',true);}}});
- link.on('error',()=>{toast('No se pudo mantener la conexión.');});});
- peer.on('error',e=>{clearTimeout(timer);if(!started){resetRoom();message('No se encontró la sala o no se pudo conectar ('+(e.type||'error')+').',true);}else{toast('Se perdió la conexión.');render();}});
- }catch(e){resetRoom();message(e.message,true);}}
-function launchHost(){let n=members.map((m,i)=>{m.id=i;return {name:m.name};});const bots=Math.min(+$('onlineBots').value,4-n.length);for(let i=0;i<bots;i++)n.push({name:'Rival '+(i+1),bot:true});if(n.length<2){message('Necesitas al menos dos participantes.',true);return;}let s=G.create(n,{limit:+$('roundLimit').value});started=true;myId=0;connections.forEach(c=>{let m=members.find(x=>x.peer===c.peer);if(m)send(c,{type:'start',id:m.id,state:s});});startGame(s);}
-function resetRoom(){started=false;let old=peer;peer=null;onlineRole=null;link=null;connections=[];members=[];roomCode='';chatEntries=[];if(old)old.destroy();busy(false);show('roomPanel',false);network('Modo local');message('');checkSave();}
-function closeGame(){narrator.stop();scene.stop();director.reset();show('drawer',false);lobbyScene.start();clearTimeout(botTimer);state=null;syncMusic();renderedSeq=-1;previousDice='';selected=0;viewPlayer=null;resetRoom();show('game',false);show('lobby');show('exitBtn',false);show('roomCopy',false);checkSave();}
+ c.on('error',e=>{console.warn('Error de conexión de invitado',e);});
+}
+async function hostRoom(){
+ if(location.protocol==='file:'){message('Para salas en línea, abre el juego desde GitHub Pages o localhost.',true);return;}
+ busy(true);message('Conectando con el servicio de salas…');
+ try{const P=await loadPeer();hostName=safeName($('onlineName').value||'César');roomCode=makeCode();onlineRole='host';peer=new P(peerId(roomCode),{debug:0});let currentPeer=peer;
+  const timer=setTimeout(()=>{if(peer===currentPeer&&!peer.open){resetRoom();message('No se pudo conectar. Intenta de nuevo.',true);}},18000);
+  peer.on('open',()=>{if(peer!==currentPeer)return;clearTimeout(timer);if(!members.length){members=[{name:hostName,peer:'host',id:0,online:true}];message('Sala abierta. Comparte el código con tu pareja.');makeRoomMessage();}network('Sala '+roomCode);});
+  peer.on('connection',c=>bindHostConnection(c,currentPeer));
+  peer.on('disconnected',()=>{if(peer!==currentPeer||!onlineRole)return;try{if(!peer.destroyed)peer.reconnect();}catch{}});
+  peer.on('error',e=>{if(peer!==currentPeer)return;clearTimeout(timer);if(!started){resetRoom();message('No se pudo crear la sala: '+(e.type||'conexión no disponible')+'.',true);}else toast('El servicio de conexión tiene dificultades. La partida sigue guardada en esta pestaña.');});
+ }catch(e){resetRoom();message(e.message,true);}
+}
+function sessionToken(code){let key='dg35-room-'+code;try{let t=sessionStorage.getItem(key);if(O.validToken(t))return t;let token=O.makeToken(crypto);sessionStorage.setItem(key,token);return token;}catch{return O.makeToken(crypto);}}
+function requestSnapshot(force=false){if(!started||onlineRole!=='guest'||!link?.open)return false;return send(link,{type:'sync',gameId:state?.id,seq:state?.seq,force});}
+function retryPending(){if(pending&&guestReady&&link?.open){send(link,pending);}}
+function guestPulse(){
+ clearTimeout(guestPulseTimer);if(onlineRole!=='guest'||!started)return;
+ if(link?.open){if(Date.now()-lastHeard>24000){const old=link;link=null;try{old.close();}catch{}guestReady=false;guestConnecting=false;scheduleReconnect();}else{retryPending();requestSnapshot(false);}}
+ else scheduleReconnect();
+ guestPulseTimer=setTimeout(guestPulse,3500);
+}
+function scheduleReconnect(){
+ if(onlineRole!=='guest'||!started||reconnectTimer)return;
+ guestReady=false;network('Reconectando sala '+roomCode);if(state)renderActions();
+ reconnectTimer=setTimeout(async()=>{
+  reconnectTimer=0;if(onlineRole!=='guest'||!started||link?.open||guestConnecting)return;
+  try{if(peer?.open)connectGuest();else if(peer&&!peer.destroyed){if(peer.disconnected)peer.reconnect();scheduleReconnect();}else{const P=await loadPeer();if(onlineRole==='guest'&&started)openGuestPeer(P);}}
+  catch{scheduleReconnect();}
+ },2300);
+}
+function receiveSnapshot(next,recover=false){
+ if(onlineRole!=='guest'||!started)return;
+ let status=O.compare(state,next);if(status==='invalid'||status==='old')return;
+ let old=state,wasReady=guestReady,hadPending=!!pending;guestReady=true;
+ if(O.pendingResolved(pending,next))pending=null;
+ if(status==='same'){
+  if(recover){scene.catchUp(state,selected);director.reset();show('decisionPanel');safeRender();}
+  else if(!wasReady||hadPending!==!!pending)renderActions();
+  return;
+ }
+ const replay=O.canReplay(old,next,recover);state=next;
+ if(!replay){scene.catchUp(state,state.players[state.current].pos);director.reset();show('decisionPanel');}
+ else if(state.lastRoll?.seq===state.seq){if(state.lastRoll.physics)impactSound(state.lastRoll.physics);else sound('roll');}
+ else if(state.lastOutcome?.seq===state.seq&&state.lastOutcome.type==='buy')sound('buy');
+ safeRender();
+}
+function handleGuestMessage(d){
+ lastHeard=Date.now();
+ if(d.type==='lobby'&&!started){clearTimeout(connectTimer);members=d.members||[];makeRoomMessage();return;}
+ if(d.type==='start'){
+  if(!O.validSnapshot(d.state)||!Number.isInteger(d.id)||!d.state.players[d.id])return;
+  clearTimeout(connectTimer);clearTimeout(reconnectTimer);reconnectTimer=0;myId=d.id;guestReady=true;
+  if(started&&state?.id===d.state.id){receiveSnapshot(d.state,true);retryPending();toast('Sala sincronizada.');}
+  else{pending=null;started=true;startGame(d.state);}
+  network('Sala '+roomCode);guestPulse();return;
+ }
+ if(d.type==='state'&&started&&d.state){receiveSnapshot(d.state,!!d.recover);return;}
+ if(d.type==='pong'&&started){if(d.gameId===state?.id&&d.seq===state?.seq&&!guestReady){guestReady=true;renderActions();}return;}
+ if(d.type==='ack'&&started&&pending?.requestId===d.requestId){
+  if(d.ok){if(state?.seq>=d.seq){pending=null;renderActions();}else requestSnapshot(true);}
+  else{pending=null;if(d.seq!==state?.seq)guestReady=false;toast(d.message||'Se actualizó tu turno.');renderActions();requestSnapshot(true);}
+  return;
+ }
+ if(d.type==='presence'&&started){offlinePlayers=new Set((d.offline||[]).filter(Number.isInteger));renderActions();return;}
+ if(d.type==='chat'&&started){chatEntries.unshift({name:d.name,text:d.text});chatEntries=chatEntries.slice(0,35);updateChat();return;}
+ if(d.type==='error'){toast(d.message);if(!started){resetRoom();message(d.message,true);}}
+}
+function connectGuest(){
+ if(onlineRole!=='guest'||!peer?.open||guestConnecting||link?.open)return;
+ guestConnecting=true;let c=peer.connect(peerId(roomCode),{reliable:true,serialization:'json'});link=c;
+ clearTimeout(connectTimer);connectTimer=setTimeout(()=>{if(link!==c)return;try{c.close();}catch{}if(link===c){link=null;guestConnecting=false;if(started)scheduleReconnect();else{resetRoom();message('No se pudo entrar. Revisa el código y el anfitrión.',true);}}},18000);
+ c.on('open',()=>{if(link!==c||onlineRole!=='guest')return;guestConnecting=false;lastHeard=Date.now();send(c,{type:'hello',version:O.VERSION,token:guestKey,name:guestName});network('Sala '+roomCode);if(!started)message('Conectado. Esperando al anfitrión.');});
+ c.on('data',raw=>{if(link!==c||onlineRole!=='guest')return;const d=readPacket(c,raw);if(d)handleGuestMessage(d);});
+ c.on('close',()=>{if(link!==c||onlineRole!=='guest')return;clearTimeout(connectTimer);link=null;guestReady=false;guestConnecting=false;
+  if(started){toast('Reconectando sin perder tu turno…');scheduleReconnect();}else{resetRoom();message('La sala no está disponible. Revisa el código y vuelve a entrar.',true);}
+ });
+ c.on('error',()=>{if(link!==c)return;if(started){guestReady=false;try{c.close();}catch{}if(link===c){link=null;guestConnecting=false;scheduleReconnect();}}});
+}
+function openGuestPeer(P){
+ let old=peer;const currentPeer=new P({debug:0});peer=currentPeer;if(old&&!old.destroyed)try{old.destroy();}catch{}
+ let openTimer=setTimeout(()=>{if(peer!==currentPeer||peer.open)return;if(started){try{peer.destroy();}catch{}scheduleReconnect();}else{resetRoom();message('No se pudo establecer la conexión.',true);}},18000);
+ peer.on('open',()=>{if(peer!==currentPeer||onlineRole!=='guest')return;clearTimeout(openTimer);connectGuest();});
+ peer.on('disconnected',()=>{if(peer!==currentPeer)return;try{if(!peer.destroyed)peer.reconnect();}catch{}if(started&&!link?.open)scheduleReconnect();});
+ peer.on('error',e=>{if(peer!==currentPeer)return;clearTimeout(openTimer);if(!started){resetRoom();message('No se encontró la sala ('+(e.type||'error')+').',true);}else if(!link?.open){guestReady=false;guestConnecting=false;scheduleReconnect();}});
+}
+async function joinRoom(){
+ if(location.protocol==='file:'){message('Para salas en línea, abre el enlace de GitHub Pages.',true);return;}
+ let code=$('joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==7){message('Escribe el código de siete caracteres.',true);return;}
+ busy(true);message('Buscando sala…');
+ try{const P=await loadPeer();roomCode=code;guestName=safeName($('onlineName').value||'Ericka');onlineRole='guest';guestKey=sessionToken(code);openGuestPeer(P);}
+ catch(e){resetRoom();message(e.message,true);}
+}
+function launchHost(){
+ let n=members.map((m,i)=>{m.id=i;return {name:m.name};});const bots=Math.min(+$('onlineBots').value,4-n.length);for(let i=0;i<bots;i++)n.push({name:'Rival '+(i+1),bot:true});if(n.length<2){message('Necesitas al menos dos participantes.',true);return;}
+ let s=G.create(n,{limit:+$('roundLimit').value});started=true;myId=0;authority.clear();for(let c of connections){let m=members.find(x=>x.conn===c);if(m)send(c,{type:'start',id:m.id,state:s});}startGame(s);syncPresence();
+}
+function resetRoom(){
+ started=false;let old=peer;peer=null;onlineRole=null;link=null;connections=[];members=[];roomCode='';chatEntries=[];guestKey='';pending=null;guestReady=false;guestConnecting=false;offlinePlayers.clear();authority.clear();clearTimeout(guestPulseTimer);clearTimeout(reconnectTimer);clearTimeout(connectTimer);reconnectTimer=0;if(old)old.destroy();busy(false);show('roomPanel',false);show('syncBtn',false);network('Modo local');message('');checkSave();
+}
+function closeGame(){narrator.stop();scene.stop();director.reset();show('drawer',false);lobbyScene.start();clearTimeout(botTimer);clearTimeout(animationTimer);state=null;syncMusic();renderedSeq=-1;previousDice='';selected=0;viewPlayer=null;resetRoom();show('game',false);show('lobby');show('exitBtn',false);show('roomCopy',false);checkSave();}
 $('exitBtn').onclick=()=>{if(confirm(onlineRole?'¿Salir de la sala? La partida en línea no se puede recuperar.':'¿Volver al menú? Tu partida local queda guardada.'))closeGame();};
 let urlRoom=new URLSearchParams(location.search).get('sala');if(urlRoom){setMode('join');$('joinCode').value=urlRoom;}
 function fullScreen(toggle=false){if(document.fullscreenElement){if(toggle)document.exitFullscreen?.().catch(()=>{});return;}let root=document.documentElement;try{let promise=root.requestFullscreen?.();promise?.catch?.(()=>{});}catch{}}
@@ -125,24 +243,27 @@ $('panoramaBtn').onclick=()=>scene.panorama();
 $('followBtn').onclick=()=>scene.followTurn();
 $('orbitLeft').onclick=()=>scene.orbit(-1);$('orbitRight').onclick=()=>scene.orbit(1);
 $('zoomIn').onclick=()=>scene.zoomBy(.84);$('zoomOut').onclick=()=>scene.zoomBy(1.19);
-function startGame(s){dismissedAuctionSeq=-1;if(s.jailAt!==8){s.players.forEach(p=>{if(p.detained&&p.pos===24)p.pos=8;});s.jailAt=8;}s.players.forEach((p,i)=>p.icon=['Auto clásico','Sombrero','Bota','Velero'][i]);state=s;$('game').classList.toggle('many-players',s.players.length>2);selected=state.players[state.current].pos;viewPlayer=null;renderedSeq=-1;previousDice='';lobbyScene.stop();show('lobby',false);show('game');scene.reset(s);scene.followTurn();scene.start();director.reset();show('decisionPanel');show('drawer',false);fullScreen();show('exitBtn');show('roomCopy',!!onlineRole);if(onlineRole){$('roomCopy').textContent='Sala '+roomCode+' · copiar';$('roomCopy').onclick=()=>copy(roomURL());}else network('Modo local');window.scrollTo(0,0);narrator.start(s,s.seq>0);render();}
+function startGame(s){dismissedAuctionSeq=-1;if(s.jailAt!==8){s.players.forEach(p=>{if(p.detained&&p.pos===24)p.pos=8;});s.jailAt=8;}s.players.forEach((p,i)=>p.icon=['Auto clásico','Sombrero','Bota','Velero'][i]);state=s;$('game').classList.toggle('many-players',s.players.length>2);selected=state.players[state.current].pos;viewPlayer=null;renderedSeq=-1;previousDice='';lobbyScene.stop();show('lobby',false);show('game');scene.reset(s);scene.followTurn();scene.start();director.reset();show('decisionPanel');show('drawer',false);fullScreen();show('exitBtn');show('roomCopy',!!onlineRole);show('syncBtn',!!onlineRole);if(onlineRole){$('roomCopy').textContent='Sala '+roomCode+' · copiar';$('roomCopy').onclick=()=>copy(roomURL());}else network('Modo local');window.scrollTo(0,0);narrator.start(s,s.seq>0);render();}
 function localId(){return onlineRole?myId:G.actor(state);}
-function canAct(){return state&&state.phase!=='over'&&!scene.animating&&!state.players[G.actor(state)].bot&&(!onlineRole||G.actor(state)===myId)&&(onlineRole!=='guest'||link?.open);}
+function canAct(){return state&&state.phase!=='over'&&!scene.animating&&!state.players[G.actor(state)].bot&&(!onlineRole||G.actor(state)===myId)&&(onlineRole!=='guest'||(link?.open&&guestReady&&!pending));}
 function save(){if(!onlineRole&&state){try{localStorage.setItem(STORE,JSON.stringify(state));}catch{}}}
-function sync(){if(onlineRole==='host')broadcast({type:'state',state});save();render();}
-function apply(a,id){if(!state)throw Error('No existe la partida.');if(scene.animating)throw Error('Espera a que termine la animación.');
+function sync(){if(onlineRole==='host')broadcast({type:'state',state:O.snapshot(state)});save();safeRender();}
+function safeRender(){try{render();}catch(e){console.error('Error de presentación. Recuperando estado.',e);if(state){scene.catchUp(state,state.players[state.current].pos);director.reset();show('decisionPanel');try{render();}catch(err){console.error(err);toast('No se pudo actualizar la pantalla. Usa Sincronizar.');}}}}
+function apply(a,id){if(!state)throw Error('No existe la partida.');
  if(['roll','reroll'].includes(a.type)){
    if(G.actor(state)!==id||state.players[id]?.out||(a.type==='roll'?state.phase!=='roll':state.phase!=='manage'||!state.extra||state.players[id].detained))throw Error('No corresponde lanzar ahora.');
    const seed=crypto.getRandomValues(new Uint32Array(1))[0],sim=DistritoPhysics.simulate({seed,tile:state.players[id].pos,power:a.power,angle:a.angle,origin:a.origin,heldMs:a.heldMs,colliders:scene.collisionBoxes(state)});
    let i=0;state=G.reduce(state,a,id,()=>i<2?(sim.values[i++]-.5)/6:Math.random());state.lastRoll.physics=sim;impactSound(sim);
  }else{state=G.reduce(state,a,id);if(!['decline','bid','passBid'].includes(a.type))sound(a.type==='buy'?'buy':'click');}
  sync();}
-function act(a){if(!canAct()){toast('Espera a que sea tu turno.');return;}if(onlineRole==='guest'){send(link,{type:'action',action:a});return;}try{apply(a,localId());}catch(e){toast(e.message);}}
+function act(a){if(!canAct()){toast('Espera a que sea tu turno.');return;}if(onlineRole==='guest'){pending={type:'action',requestId:O.requestId(crypto),gameId:state.id,baseSeq:state.seq,action:a};if(!send(link,pending))toast('Enviando de nuevo cuando se recupere la conexión.');renderActions();renderDetail();return;}try{apply(a,localId());}catch(e){toast(e.message);}}
+$('syncBtn').onclick=()=>{if(!state||!onlineRole)return;if(scene.animating)scene.settleAnimation();if(onlineRole==='guest'){if(link?.open){retryPending();requestSnapshot(true);toast('Solicitando el estado actualizado…');}else scheduleReconnect();}else{broadcast({type:'state',state:O.snapshot(state,true),recover:true});safeRender();toast('Estado sincronizado con los invitados.');}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!state)return;if(scene.animating&&scene.anim&&performance.now()>scene.anim.start+scene.anim.duration)scene.settleAnimation();if(onlineRole==='guest'){if(link?.open){retryPending();requestSnapshot(true);}else scheduleReconnect();}});
 function scheduleBot(){clearTimeout(botTimer);if(!state||state.phase==='over'||onlineRole==='guest'||scene.animating)return;let p=state.players[G.actor(state)];if(p.bot){botTimer=setTimeout(()=>{try{apply(G.botAction(state),p.id);}catch(e){toast('Error del rival: '+e.message);}},state.lastAuction?.seq===state.seq?2400:state.phase==='auction'?1500:900);}}
 function renderBoard(){
- scene.update(state,selected);director.render(scene.anim,scene.lastTime,state,T);if(scene.animating)show('drawer',false);
+ scene.update(state,selected);clearTimeout(animationTimer);if(scene.animating&&scene.anim){const animation=scene.anim;animationTimer=setTimeout(()=>{if(state&&scene.anim===animation)scene.settleAnimation();},Math.max(0,animation.start+animation.duration-performance.now())+400);}director.render(scene.anim,scene.lastTime,state,T);if(scene.animating)show('drawer',false);
  $('tilePicker').value=String(selected);
- $('turnLabel').textContent=state.phase==='over'?'Partida finalizada':'Turno de '+state.players[state.current].name;
+ $('turnLabel').textContent=state.phase==='over'?'Partida finalizada':'Turno de '+state.players[G.actor(state)].name;
  $('sceneDice').textContent=scene.animating?'Lanzamiento y recorrido…':state.lastRoll?'Dados: '+state.dice.join(' + ')+' = '+state.dice.reduce((a,b)=>a+b,0):'Dados: —';
  show('cardFlash',false);
  $('cardFlash').textContent=state.lastCard?'✦ '+state.lastCard.title:'';
@@ -185,10 +306,10 @@ function renderActions(){let s=state,p=s.players[G.actor(s)],allowed=canAct(),d=
  else if(s.phase==='buy'){let t=T[p.pos];html=titleDeed(t)+'<div class="deed-actions">'+btn('Comprar','buy','primary','',d||p.cash<t.price)+btn('Subastar','decline','secondary','',d)+'</div>';}
  else if(s.phase==='auction'){html=auctionHTML(s,p,d);}
  else if(result){html=auctionResultHTML(s,p,d);}
- else if(s.phase==='manage'){let title=s.lastOutcome?.type==='buy'?'¡Propiedad adquirida!':s.lastCard&&s.lastCard.seq===s.lastRoll?.seq?s.lastCard.title:T[p.pos].name;html='<h3>'+esc(title)+'</h3>'+outcomeHTML(s,p)+'<p>'+(s.extra?'¡Sacaste dobles! Puedes lanzar otra vez.':'La casilla está resuelta. Puedes negociar o ceder el turno.')+'</p>'+(s.extra?throwHint():'')+btn(s.extra?'Lanzar otra vez':'Terminar turno',s.extra?'reroll':'end','primary','',d)+btn('Intercambiar','tradeModal','secondary','',d);}
+ else if(s.phase==='manage'){let title=s.lastOutcome?.type==='buy'?'¡Propiedad adquirida!':s.lastCard&&s.lastCard.seq===s.lastRoll?.seq?s.lastCard.title:T[p.pos].name;html='<h3>'+esc(title)+'</h3>'+outcomeHTML(s,p)+'<p>'+(s.extra&&!p.detained?'¡Sacaste dobles! Puedes lanzar otra vez.':p.detained?'Estás en la cárcel. Termina el turno; podrás intentar salir cuando te vuelva a tocar.':'La casilla está resuelta. Puedes negociar o ceder el turno.')+'</p>'+(s.extra&&!p.detained?throwHint():'')+btn(s.extra&&!p.detained?'Lanzar otra vez':'Terminar turno',s.extra&&!p.detained?'reroll':'end','primary','',d)+btn('Intercambiar','tradeModal','secondary','',d);}
  else if(s.phase==='debt'){let debt=s.debt;html='<h3>Pago pendiente</h3><p>'+esc(p.name)+' debe <b>'+fmt(debt.amount)+'</b> por '+esc(debt.why)+'. Faltan '+fmt(Math.max(0,debt.amount-p.cash))+'. Abre Propiedades para vender mejoras o hipotecar.</p>'+btn('Ver propiedades','openProperties','secondary','',d)+btn('Declarar quiebra','bankrupt','danger','',d);}
  else if(s.phase==='trade'){let t=s.trade;html='<div class="trade-response"><h3>Oferta de '+esc(s.players[t.from].name)+'</h3><p>Para '+esc(s.players[t.to].name)+'</p><div class="trade-response-grid">'+tradeSide('Recibe '+esc(p.name),t.give,t.giveCash)+tradeSide('Entrega '+esc(p.name),t.take,t.takeCash)+'</div><div class="auction-buttons">'+btn('Aceptar intercambio','acceptTrade','primary','',d)+btn('Rechazar','rejectTrade','secondary','',d)+'</div></div>';}
- if(s.phase!=='over'&&!allowed&&!scene.animating)html+='<p class="empty">'+(p.bot?'El rival está decidiendo…':onlineRole==='guest'&&!link?.open?'Conexión perdida.':'Esperando a '+esc(p.name)+'…')+'</p>';
+ if(s.phase!=='over'&&!allowed&&!scene.animating)html+='<p class="empty">'+(onlineRole==='guest'&&(!link?.open||!guestReady)?'Reconectando o sincronizando la partida…':onlineRole==='guest'&&pending?'Confirmando tu jugada…':offlinePlayers.has(p.id)?esc(p.name)+' se está reconectando…':p.bot?'El rival está decidiendo…':'Esperando a '+esc(p.name)+'…')+'</p>';
  $('actions').innerHTML=html;
 }
 function renderDetail(){let t=T[selected],a=state.assets[selected],p=a&&a.owner!==null?state.players[a.owner]:null,info=(k,v)=>'<div class="prop-line"><span>'+k+'</span><strong>'+v+'</strong></div>',body='';

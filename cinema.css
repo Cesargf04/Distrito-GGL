@@ -223,3 +223,11 @@ body{min-height:0;max-height:100dvh;background:#14283c;color:var(--cinema-white)
 .music-track-list b{font-size:11px;color:#e9c889;white-space:nowrap}
 @media(max-width:600px){.top .top-actions{gap:3px}.top .icon-button,.top .small-btn{font-size:11px;padding:5px 6px;min-width:28px}#musicBtn{padding:5px 5px}.top .brand{gap:4px;font-size:12px}}
 @media(max-width:360px){.top .brand-mark{display:none}.top .brand small{font-size:6px}.top .icon-button,.top .small-btn{min-width:25px;font-size:10px;padding:4px}}
+
+/* 3.5: sincronización accesible y espacio entre decisiones y jugadores. */
+#syncBtn{font-size:20px;line-height:1;padding:4px 9px;color:#ffe7ae}
+.cinematic-action:not(.is-auction):not(.is-deed){bottom:154px;max-height:calc(100dvh - 245px)}
+@media(max-width:800px){.cinematic-action:not(.is-auction):not(.is-deed){bottom:140px;max-height:calc(100dvh - 218px)}}
+@media(max-width:600px){#syncBtn{font-size:16px;padding:3px 5px}.top .top-actions{gap:2px}.top .icon-button,.top .small-btn{min-width:24px;padding:4px;font-size:10px}.top .brand{font-size:11px}.top .brand small{font-size:6px}.cinematic-action:not(.is-auction):not(.is-deed){bottom:142px;max-height:calc(100dvh - 220px)}.game.many-players .cinematic-action:not(.is-auction):not(.is-deed){bottom:235px;max-height:calc(100dvh - 310px)}}
+@media(max-width:600px) and (max-height:720px){.cinematic-action:not(.is-auction):not(.is-deed){bottom:115px;max-height:calc(100dvh - 190px)}.game.many-players .cinematic-action:not(.is-auction):not(.is-deed){bottom:195px;max-height:calc(100dvh - 270px)}}
+@media(max-width:390px){.top .brand-mark{display:none}.top .brand{gap:2px}.top .brand small{font-size:6px}.top .icon-button,.top .small-btn{min-width:22px;padding:4px;font-size:9px}#syncBtn{font-size:15px}}
